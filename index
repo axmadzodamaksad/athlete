@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КОД ЧЕМПИОНА — Система Дисциплины</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Unbounded:wght@300;400;600;700;900&family=Mulish:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --bg2: #0c1018;
+  --surface: #111820;
+  --surface2: #18222e;
+  --gold: #d4931a;
+  --gold2: #f0b840;
+  --gold-dim: rgba(212,147,26,0.15);
+  --red: #c94040;
+  --green: #2ea876;
+  --blue: #3a8fd4;
+  --white: #e8eef4;
+  --muted: #556070;
+  --muted2: #8898a8;
+  --border: #1c2838;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:'Mulish',sans-serif;
+  font-size:14px;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:1000;
+  background:rgba(6,8,16,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:22px;letter-spacing:3px;
+  color:var(--gold);
+}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap;}
+.nav-links a{
+  font-family:'Unbounded',sans-serif;
+  font-size:9px;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;
+  padding:6px 12px;
+  border:1px solid transparent;
+  transition:all .2s;
+}
+.nav-links a:hover{color:var(--gold);border-color:var(--gold-dim);}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:100px 80px 80px;
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 40%, rgba(212,147,26,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 0% 100%, rgba(58,143,212,0.05) 0%, transparent 50%),
+    linear-gradient(160deg,#060810 0%,#0a1020 50%,#060810 100%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(212,147,26,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(212,147,26,0.04) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse at center,rgba(0,0,0,0.6) 0%,transparent 70%);
+}
+.hero-number{
+  position:absolute;right:-60px;top:50%;transform:translateY(-50%);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(200px,28vw,380px);
+  color:rgba(212,147,26,0.025);
+  letter-spacing:-10px;line-height:1;
+  user-select:none;pointer-events:none;
+}
+.hero-content{position:relative;z-index:1;max-width:800px;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:12px;
+  font-family:'Unbounded',sans-serif;font-size:10px;font-weight:600;
+  letter-spacing:3px;text-transform:uppercase;color:var(--gold);
+  margin-bottom:24px;
+}
+.hero-eyebrow::before{content:'';width:30px;height:1px;background:var(--gold);}
+.hero h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(72px,12vw,160px);
+  line-height:.85;letter-spacing:3px;
+}
+.hero h1 .line2{color:var(--gold);}
+.hero h1 .line3{
+  -webkit-text-stroke:1px rgba(232,238,244,0.3);
+  color:transparent;
+}
+.hero-desc{
+  margin-top:32px;font-size:16px;font-weight:300;
+  color:var(--muted2);max-width:580px;line-height:1.9;
+}
+.hero-stats{
+  display:flex;gap:40px;margin-top:48px;flex-wrap:wrap;
+}
+.hero-stat{}
+.hero-stat .val{
+  font-family:'Bebas Neue',sans-serif;font-size:48px;
+  color:var(--gold);line-height:1;
+}
+.hero-stat .lbl{
+  font-family:'Unbounded',sans-serif;font-size:9px;
+  font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-top:4px;
+}
+.hero-scroll{
+  position:absolute;bottom:40px;left:80px;
+  display:flex;align-items:center;gap:12px;
+  font-family:'Unbounded',sans-serif;font-size:9px;
+  font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);
+}
+.hero-scroll::after{content:'';width:40px;height:1px;background:var(--muted);}
+
+/* ── SECTIONS ── */
+section{padding:100px 80px;}
+@media(max-width:768px){
+  section{padding:70px 24px;}
+  nav{padding:0 20px;}
+  .hero{padding:100px 24px 70px;}
+  .hero-scroll{left:24px;}
+  .hero-stats{gap:24px;}
+}
+
+.sec-label{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'Unbounded',sans-serif;font-size:10px;
+  font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+}
+.sec-label::before{content:'//';color:var(--gold-dim);}
+.sec-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(44px,6vw,80px);
+  line-height:.9;letter-spacing:2px;
+  margin-bottom:48px;
+}
+.sec-title em{font-style:normal;color:var(--gold);}
+
+/* ── WILLIAMS SECTION ── */
+#williams{
+  background:var(--bg2);
+  position:relative;overflow:hidden;
+}
+#williams::before{
+  content:'WILLIAMS';
+  position:absolute;right:-40px;top:50%;transform:translateY(-50%);
+  font-family:'Bebas Neue',sans-serif;font-size:200px;
+  color:rgba(212,147,26,0.025);letter-spacing:8px;
+  user-select:none;pointer-events:none;
+}
+.williams-intro{
+  max-width:700px;font-size:16px;color:var(--muted2);
+  line-height:2;margin-bottom:60px;
+}
+.williams-intro strong{color:var(--white);}
+.williams-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:48px;}
+@media(max-width:700px){.williams-grid{grid-template-columns:1fr;}}
+
+.w-card{
+  background:var(--surface);
+  border-left:3px solid var(--gold);
+  padding:28px 24px;
+  position:relative;overflow:hidden;
+}
+.w-card::after{
+  content:'';position:absolute;top:0;right:0;
+  width:80px;height:80px;
+  background:radial-gradient(circle,rgba(212,147,26,0.06) 0%,transparent 70%);
+}
+.w-card-head{
+  font-family:'Unbounded',sans-serif;font-size:11px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+}
+.w-card h3{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;
+  color:var(--white);letter-spacing:1px;margin-bottom:14px;
+}
+.w-card p{font-size:13.5px;color:var(--muted2);line-height:1.8;}
+.w-card ul{list-style:none;margin-top:12px;}
+.w-card li{
+  font-size:13px;color:#8898a8;
+  padding:5px 0 5px 18px;position:relative;
+  border-bottom:1px solid rgba(255,255,255,0.03);
+}
+.w-card li:last-child{border:none;}
+.w-card li::before{content:'▸';position:absolute;left:0;color:var(--gold);font-size:10px;top:7px;}
+
+.williams-schedule{
+  background:var(--surface);
+  border-top:2px solid var(--gold);
+  padding:32px;
+  margin-bottom:48px;
+}
+.williams-schedule h3{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;
+  letter-spacing:2px;color:var(--white);margin-bottom:24px;
+}
+.w-sched-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.w-time-block{background:var(--surface2);padding:16px 18px;}
+.w-time{
+  font-family:'Bebas Neue',sans-serif;font-size:32px;
+  color:var(--gold);line-height:1;margin-bottom:6px;
+}
+.w-act{font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.w-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* ── QUOTES ── */
+.quote-block{
+  background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);
+  border-left:4px solid var(--gold);
+  padding:32px 36px;
+  position:relative;margin:48px 0;
+}
+.quote-block::before{
+  content:'"';
+  position:absolute;top:-20px;left:28px;
+  font-family:'Bebas Neue',sans-serif;font-size:120px;
+  color:rgba(212,147,26,0.12);line-height:1;
+  pointer-events:none;
+}
+.quote-text{
+  font-size:18px;font-weight:300;font-style:italic;
+  color:var(--white);line-height:1.8;margin-bottom:16px;
+  position:relative;z-index:1;
+}
+.quote-author{
+  font-family:'Unbounded',sans-serif;font-size:10px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);
+}
+.quote-role{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* ── LAWS ── */
+#laws{background:var(--bg);}
+.laws-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:700px){.laws-cols{grid-template-columns:1fr;}}
+
+.law-panel{background:var(--surface);padding:32px;}
+.law-panel.yes{border-top:3px solid var(--green);}
+.law-panel.no{border-top:3px solid var(--red);}
+.law-panel-head{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:24px;padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.law-icon{font-size:28px;}
+.law-panel-head h3{
+  font-family:'Bebas Neue',sans-serif;font-size:24px;
+  letter-spacing:2px;
+}
+.law-panel.yes .law-panel-head h3{color:var(--green);}
+.law-panel.no .law-panel-head h3{color:var(--red);}
+.law-item{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.03);
+}
+.law-item:last-child{border:none;}
+.law-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);flex-shrink:0;margin-top:6px;
+}
+.law-panel.no .law-dot{background:var(--red);}
+.law-item-main{font-size:13.5px;font-weight:600;color:var(--white);}
+.law-item-sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5;}
+
+/* ── PILLARS ── */
+#pillars{background:var(--bg2);}
+.pillars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;}
+.pillar{
+  background:var(--surface);
+  padding:28px 22px;
+  position:relative;
+  transition:transform .2s;
+  cursor:default;
+}
+.pillar:hover{transform:translateY(-4px);}
+.pillar::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--gold);transform:scaleX(0);transform-origin:left;
+  transition:transform .3s;
+}
+.pillar:hover::before{transform:scaleX(1);}
+.pillar-num{
+  font-family:'Bebas Neue',sans-serif;font-size:52px;
+  color:rgba(212,147,26,0.1);line-height:1;margin-bottom:8px;
+}
+.pillar-icon{font-size:28px;margin-bottom:12px;}
+.pillar-name{
+  font-family:'Unbounded',sans-serif;font-size:10px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;
+}
+.pillar-desc{font-size:13px;color:var(--muted2);line-height:1.7;}
+.pillar-detail{
+  margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--border);
+}
+.pillar-detail li{
+  list-style:none;font-size:12px;color:var(--muted);
+  padding:3px 0 3px 14px;position:relative;
+}
+.pillar-detail li::before{content:'›';position:absolute;left:0;color:var(--gold);}
+
+/* ── DAILY SCHEDULE ── */
+#schedule{background:var(--bg);}
+.sched-day{
+  background:var(--surface);
+  margin-bottom:8px;
+  overflow:hidden;
+  border-left:3px solid transparent;
+  transition:border-color .2s;
+}
+.sched-day.active,.sched-day:hover{border-left-color:var(--gold);}
+.sched-header{
+  display:flex;align-items:center;gap:20px;
+  padding:16px 24px;cursor:pointer;
+  user-select:none;
+}
+.sched-time{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;
+  color:var(--gold);line-height:1;min-width:90px;
+}
+.sched-title{font-size:14px;font-weight:700;color:var(--white);}
+.sched-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.sched-tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
+.stag{
+  font-family:'Unbounded',sans-serif;font-size:8px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:3px 8px;border-radius:2px;
+}
+.stag-t{background:rgba(46,168,118,0.15);color:#2ea876;}
+.stag-m{background:rgba(58,143,212,0.15);color:#3a8fd4;}
+.stag-r{background:rgba(201,64,64,0.15);color:#c94040;}
+.stag-f{background:rgba(192,132,252,0.15);color:#c084fc;}
+.stag-s{background:rgba(212,147,26,0.15);color:var(--gold);}
+.stag-w{background:rgba(255,255,255,0.05);color:var(--muted2);}
+.sched-body{
+  display:none;padding:0 24px 20px 132px;
+}
+.sched-day.active .sched-body{display:block;}
+.sched-body p{font-size:13.5px;color:var(--muted2);line-height:1.8;margin-bottom:8px;}
+.sched-body .why{
+  background:var(--surface2);border-left:2px solid var(--gold);
+  padding:10px 16px;font-size:12.5px;color:var(--muted2);
+  font-style:italic;margin-top:8px;
+}
+.sched-body ul{list-style:none;margin-top:8px;}
+.sched-body ul li{
+  font-size:13px;color:#8898a8;
+  padding:4px 0 4px 16px;position:relative;
+}
+.sched-body ul li::before{content:'→';position:absolute;left:0;color:var(--gold);font-size:11px;}
+
+/* ── 14-DAY CALENDAR ── */
+#calendar{background:var(--bg2);}
+.cal-nav{display:flex;gap:4px;margin-bottom:4px;flex-wrap:wrap;}
+.cal-btn{
+  font-family:'Unbounded',sans-serif;font-size:9px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:9px 18px;background:var(--surface);
+  color:var(--muted);border:none;cursor:pointer;
+  transition:all .15s;border-top:2px solid transparent;
+}
+.cal-btn:hover{color:var(--white);background:var(--surface2);}
+.cal-btn.active{color:var(--gold);border-top-color:var(--gold);background:var(--surface2);}
+.cal-week{display:none;}
+.cal-week.active{display:block;}
+.cal-day{
+  background:var(--surface);
+  margin-bottom:4px;
+  display:grid;
+  grid-template-columns:70px 1fr 1fr 1fr 1fr;
+}
+@media(max-width:768px){
+  .cal-day{grid-template-columns:50px 1fr;grid-template-rows:auto auto auto auto;}
+}
+.cal-day-num{
+  background:var(--surface2);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:20px 12px;border-right:1px solid var(--border);
+}
+.cal-day-num .dn{
+  font-family:'Bebas Neue',sans-serif;font-size:44px;
+  color:var(--gold);line-height:1;
+}
+.cal-day-num .dw{
+  font-family:'Unbounded',sans-serif;font-size:8px;
+  letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+  margin-top:2px;
+}
+.cal-cell{
+  padding:16px 14px;border-right:1px solid var(--border);
+}
+.cal-cell:last-child{border-right:none;}
+.cal-cell-label{
+  font-family:'Unbounded',sans-serif;font-size:8px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;
+}
+.cal-cell-main{font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.cal-cell-detail{font-size:11.5px;color:var(--muted2);line-height:1.5;}
+.cal-day.rest{background:rgba(212,147,26,0.02);}
+.cal-day.rest .cal-day-num .dn{color:var(--muted);}
+
+/* ── CONDITIONS ── */
+#conditions{background:var(--bg);}
+.cond-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;}
+.cond-card{
+  background:var(--surface);padding:24px;
+  border-bottom:2px solid var(--gold);
+  position:relative;overflow:hidden;
+}
+.cond-card.red{border-bottom-color:var(--red);}
+.cond-card.green{border-bottom-color:var(--green);}
+.cond-card.blue{border-bottom-color:var(--blue);}
+.cond-card::after{
+  content:'';position:absolute;top:0;right:0;
+  width:60px;height:60px;
+  background:radial-gradient(circle,rgba(212,147,26,0.05) 0%,transparent 70%);
+}
+.cond-title{
+  font-family:'Bebas Neue',sans-serif;font-size:22px;
+  letter-spacing:1px;color:var(--white);margin-bottom:4px;
+}
+.cond-sub{
+  font-family:'Unbounded',sans-serif;font-size:9px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+}
+.cond-card.red .cond-sub{color:var(--red);}
+.cond-card.green .cond-sub{color:var(--green);}
+.cond-card.blue .cond-sub{color:var(--blue);}
+.cond-list{list-style:none;}
+.cond-list li{
+  font-size:13px;color:var(--muted2);
+  padding:7px 0 7px 18px;position:relative;
+  border-bottom:1px solid rgba(255,255,255,0.03);
+  line-height:1.5;
+}
+.cond-list li:last-child{border:none;}
+.cond-list li::before{
+  content:'◆';position:absolute;left:0;top:10px;
+  font-size:6px;color:var(--gold);
+}
+.cond-card.red .cond-list li::before{color:var(--red);}
+.cond-card.green .cond-list li::before{color:var(--green);}
+.cond-card.blue .cond-list li::before{color:var(--blue);}
+
+/* ── ATHLETE QUOTES SECTION ── */
+#athlete-quotes{background:var(--bg2);}
+.quotes-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;}
+.q-card{
+  background:var(--surface);padding:28px 24px;
+  position:relative;overflow:hidden;
+  border-top:2px solid var(--gold);
+}
+.q-card:nth-child(2n){border-top-color:var(--blue);}
+.q-card:nth-child(3n){border-top-color:var(--green);}
+.q-mark{
+  font-family:'Bebas Neue',sans-serif;font-size:80px;
+  color:rgba(212,147,26,0.08);position:absolute;
+  top:-10px;left:16px;line-height:1;pointer-events:none;
+}
+.q-text{
+  font-size:15px;font-weight:300;font-style:italic;
+  color:var(--white);line-height:1.8;margin-bottom:20px;
+  position:relative;z-index:1;
+}
+.q-person{display:flex;align-items:center;gap:12px;}
+.q-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--gold-dim);border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);
+  flex-shrink:0;
+}
+.q-name{font-size:13px;font-weight:700;color:var(--white);}
+.q-title{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* ── MINDSET ── */
+#mindset{background:var(--bg);}
+.mindset-items{display:flex;flex-direction:column;gap:4px;}
+.mind-item{
+  background:var(--surface);
+  display:flex;gap:0;
+  overflow:hidden;
+  transition:transform .15s,background .15s;
+  cursor:default;
+}
+.mind-item:hover{transform:translateX(6px);background:var(--surface2);}
+.mind-accent{width:4px;background:var(--gold);flex-shrink:0;}
+.mind-num{
+  font-family:'Bebas Neue',sans-serif;font-size:52px;
+  color:rgba(212,147,26,0.08);padding:16px 20px;
+  min-width:80px;display:flex;align-items:center;justify-content:center;
+  line-height:1;
+}
+.mind-content{padding:18px 16px 18px 0;}
+.mind-content h3{
+  font-family:'Unbounded',sans-serif;font-size:12px;
+  font-weight:700;color:var(--white);margin-bottom:6px;letter-spacing:.5px;
+}
+.mind-content p{font-size:13px;color:var(--muted2);line-height:1.8;}
+.mind-content .example{
+  margin-top:10px;padding:10px 14px;
+  background:var(--bg);border-left:2px solid var(--gold);
+  font-size:12px;color:var(--muted);font-style:italic;
+}
+
+/* ── NUTRITION ── */
+#nutrition{background:var(--bg2);}
+.nutr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;}
+.nutr-card{background:var(--surface);padding:24px 20px;border-left:3px solid var(--gold);}
+.nutr-time{
+  font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--gold);line-height:1;
+}
+.nutr-label{
+  font-family:'Unbounded',sans-serif;font-size:9px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;
+}
+.nutr-main{font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px;}
+.nutr-items{list-style:none;}
+.nutr-items li{
+  font-size:12.5px;color:var(--muted2);
+  padding:4px 0 4px 16px;position:relative;
+}
+.nutr-items li::before{content:'·';position:absolute;left:4px;color:var(--gold);font-size:16px;line-height:1.2;}
+.nutr-why{
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--border);
+  font-size:12px;color:var(--muted);font-style:italic;
+}
+
+/* ── WARNING ── */
+.warning-box{
+  background:rgba(201,64,64,0.06);
+  border:1px solid rgba(201,64,64,0.3);
+  border-left:4px solid var(--red);
+  padding:24px 28px;margin:48px 0;
+}
+.warning-title{
+  font-family:'Bebas Neue',sans-serif;font-size:22px;
+  letter-spacing:2px;color:var(--red);margin-bottom:12px;
+}
+.warning-box p{font-size:13.5px;color:#aabbc0;line-height:1.9;}
+.warning-box strong{color:#e87878;}
+
+/* ── GOALS ── */
+#goals{background:var(--bg);}
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.goal-card{background:var(--surface);padding:24px 20px;}
+.goal-bar{height:3px;background:var(--gold);width:40px;margin-bottom:16px;}
+.goal-card.b .goal-bar{background:var(--blue);}
+.goal-card.r .goal-bar{background:var(--red);}
+.goal-card.g .goal-bar{background:var(--green);}
+.goal-title{
+  font-family:'Unbounded',sans-serif;font-size:10px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:14px;
+}
+.goal-card.b .goal-title{color:var(--blue);}
+.goal-card.r .goal-title{color:var(--red);}
+.goal-card.g .goal-title{color:var(--green);}
+.goal-list{list-style:none;}
+.goal-list li{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03);
+  font-size:13px;color:var(--muted2);
+}
+.goal-list li:last-child{border:none;}
+.goal-check{
+  width:16px;height:16px;border:1.5px solid var(--gold);
+  flex-shrink:0;margin-top:1px;border-radius:2px;
+  transition:background .2s;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.goal-check.done{background:var(--gold);}
+.goal-check.done::after{content:'✓';font-size:10px;color:#000;}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--bg2);
+  border-top:1px solid var(--border);
+  padding:48px 80px;
+}
+.footer-inner{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:40px;flex-wrap:wrap;
+}
+.footer-brand .logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:36px;letter-spacing:4px;color:var(--gold);
+}
+.footer-brand p{font-size:12px;color:var(--muted);margin-top:8px;max-width:400px;line-height:1.7;}
+.footer-slogan{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(22px,3vw,36px);
+  letter-spacing:3px;color:rgba(212,147,26,0.4);
+  text-align:right;
+}
+@media(max-width:768px){
+  footer{padding:48px 24px;}
+  .footer-slogan{text-align:left;}
+}
+
+/* ── UTILS ── */
+.divider{height:1px;background:var(--border);margin:48px 0;}
+.highlight{color:var(--gold);}
+.text-muted{color:var(--muted2);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">КОД ЧЕМПИОНА</div>
+  <div class="nav-links">
+    <a href="#williams">Уильямс</a>
+    <a href="#laws">Законы</a>
+    <a href="#pillars">Направления</a>
+    <a href="#schedule">Расписание</a>
+    <a href="#calendar">14 Дней</a>
+    <a href="#conditions">Условия</a>
+    <a href="#mindset">Мышление</a>
+    <a href="#goals">Цели</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-number">30</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Система дисциплины · Режим чемпиона</div>
+    <h1>
+      <span class="line1">КОД</span><br>
+      <span class="line2">ЧЕМПИ</span><br>
+      <span class="line3">ОНА</span>
+    </h1>
+    <p class="hero-desc">
+      Не мотивационные цитаты. Не общие слова. Конкретная система — правила, расписание по часам, 14-дневный календарь, режим семьи Уильямс и всё, что нужно чтобы строить дисциплину как профессионал.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="val">14</div>
+        <div class="lbl">Дней плана</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">5</div>
+        <div class="lbl">Направлений</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">23</div>
+        <div class="lbl">Правила</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">7</div>
+        <div class="lbl">Законов ума</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">Скролл вниз</div>
+</div>
+
+<!-- ══════════════════════════════
+     WILLIAMS SECTION
+══════════════════════════════ -->
+<section id="williams">
+  <div class="sec-label">Метод · Основа</div>
+  <h2 class="sec-title">Режим<br><em>Уильямс</em></h2>
+
+  <p class="williams-intro">
+    Ричард Уильямс написал <strong>78-страничный план</strong> до рождения своих дочерей. Он решил вырастить теннисных чемпионок ещё до того, как они появились на свет. Венус и Серена тренировались на разбитых кортах Комптона — одного из самых опасных районов Лос-Анджелеса. Без денег, без связей, без спонсоров. Только система, дисциплина и отец, который верил в них сильнее, чем весь мир.
+    <br><br>
+    Результат: <strong>30 титулов Большого шлема на двоих</strong>, десятилетия доминирования в мировом теннисе и пример того, что чёткий план плюс ежедневное исполнение побеждают любые обстоятельства.
+  </p>
+
+  <div class="quote-block">
+    <p class="quote-text">Я написал план для своих дочерей ещё до их рождения. Я знал, что если у тебя есть план и ты работаешь каждый день — у тебя нет другого выбора, кроме как стать великим.</p>
+    <div class="quote-author">Ричард Уильямс</div>
+    <div class="quote-role">Отец и тренер Венус и Серены Уильямс</div>
+  </div>
+
+  <div class="williams-grid">
+    <div class="w-card">
+      <div class="w-card-head">Философия Ричарда</div>
+      <h3>Система Прежде Таланта</h3>
+      <p>Ричард не верил в "природный дар". Он верил в системную работу. Его главный принцип: <strong style="color:var(--gold)">дисциплина важнее таланта, план важнее вдохновения.</strong></p>
+      <ul>
+        <li>Заставлял дочерей визуализировать победы на Уимблдоне с 6 лет</li>
+        <li>Никаких соревнований до 14 лет — только фундамент</li>
+        <li>Образование было обязательным — спорт не отменяет школу</li>
+        <li>Жёсткий контроль расписания 7 дней в неделю</li>
+        <li>Запрет на токсичное окружение и "не тех" людей</li>
+        <li>Учил их говорить: "Я чемпион" — до первой победы</li>
+      </ul>
+    </div>
+    <div class="w-card">
+      <div class="w-card-head">Принципы тренировок</div>
+      <h3>Методика Работы</h3>
+      <p>Тренировки в Комптоне начинались в <strong style="color:var(--gold)">6 утра</strong> и включали не только технику, но и физику, ментальную подготовку и тактику.</p>
+      <ul>
+        <li>600+ страниц упражнений написаны лично Ричардом</li>
+        <li>Ежедневные тренировки — 4 часа в день минимум</li>
+        <li>Фокус на слабых местах, а не на сильных</li>
+        <li>Видеозапись каждой тренировки и разбор ошибок</li>
+        <li>Разнообразие: бег, силовые, ловкость, теннис</li>
+        <li>Соблюдение режима сна как часть тренировки</li>
+      </ul>
+    </div>
+    <div class="w-card">
+      <div class="w-card-head">Режим Венус</div>
+      <h3>Старшая Сестра</h3>
+      <p>Венус была первым "экспериментом" плана. Её режим был настолько жёстким, что другие игроки называли это "ненормальным". Сейчас называют легендой.</p>
+      <ul>
+        <li>Первая профессиональная ракетка мира в 2002 году</li>
+        <li>Начала тренироваться в 4 года</li>
+        <li>Строгая веганская диета с юных лет</li>
+        <li>Дополнительные занятия бизнесом и дизайном</li>
+        <li>Психолог с подросткового возраста</li>
+        <li>Ни одного пропущенного тренировочного дня без причины</li>
+      </ul>
+    </div>
+    <div class="w-card">
+      <div class="w-card-head">Режим Серены</div>
+      <h3>Младшая. Величайшая.</h3>
+      <p>Серена переняла систему Ричарда и добавила к ней собственную жёсткость. <strong style="color:var(--gold)">23 титула Большого шлема.</strong> Ни один человек не добился такого, тренируясь "когда настроение".</p>
+      <ul>
+        <li>Подъём в 6:00 — 365 дней в году</li>
+        <li>Силовые тренировки 5 раз в неделю</li>
+        <li>Обязательный сон 8–9 часов</li>
+        <li>Медитация и ментальная подготовка ежедневно</li>
+        <li>Специальная диета с полным отказом от сахара</li>
+        <li>Ведение дневника тренировок с 10 лет</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="williams-schedule">
+    <h3>Типичный День Серены Уильямс (период активных выступлений)</h3>
+    <div class="w-sched-grid">
+      <div class="w-time-block">
+        <div class="w-time">06:00</div>
+        <div class="w-act">Подъём</div>
+        <div class="w-desc">Стакан воды. Первые 15 минут — без телефона. Осознанное начало дня.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">06:20</div>
+        <div class="w-act">Зарядка + растяжка</div>
+        <div class="w-desc">30 минут активации тела. Динамическая растяжка, суставная гимнастика.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">07:00</div>
+        <div class="w-act">Завтрак</div>
+        <div class="w-desc">Высокобелковый + сложные углеводы. Яйца, овёс, фрукты. Никакого сахара.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">08:30</div>
+        <div class="w-act">Теннис — блок 1</div>
+        <div class="w-desc">2 часа техника и тактика. Разбор видео предыдущей тренировки.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">10:30</div>
+        <div class="w-act">Силовой зал</div>
+        <div class="w-desc">1.5 часа. Функциональная сила, кор, взрывная работа ног.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">12:30</div>
+        <div class="w-act">Обед + отдых</div>
+        <div class="w-desc">Правильное питание. 20-минутный отдых. Полное восстановление.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">14:00</div>
+        <div class="w-act">Теннис — блок 2</div>
+        <div class="w-desc">1.5 часа игровые ситуации, спарринг, работа под давлением.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">16:00</div>
+        <div class="w-act">Восстановление</div>
+        <div class="w-desc">Массаж, лёд, растяжка. Тело восстанавливается — это тоже тренировка.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">18:00</div>
+        <div class="w-act">Личное время</div>
+        <div class="w-desc">Учёба, бизнес, семья. Серена параллельно строила бренд.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">20:00</div>
+        <div class="w-act">Ужин + дневник</div>
+        <div class="w-desc">Лёгкий ужин. Запись в дневник: что удалось, что нет, план завтра.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">21:30</div>
+        <div class="w-act">Подготовка ко сну</div>
+        <div class="w-desc">Без телефона. Чтение. Медитация 10 минут. Полная тишина.</div>
+      </div>
+      <div class="w-time-block">
+        <div class="w-time">22:00</div>
+        <div class="w-act">Сон</div>
+        <div class="w-desc">8–9 часов. Абсолютный приоритет. "Сон — это моя суперсила" — Серена.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quote-block">
+    <p class="quote-text">Я никогда не позволяла себе думать «хватит на сегодня». Когда мне было плохо, я всё равно выходила на корт. Дисциплина — это не то, что ты делаешь когда хочешь. Это то, что ты делаешь когда не хочешь.</p>
+    <div class="quote-author">Серена Уильямс</div>
+    <div class="quote-role">23-кратная чемпионка Большого шлема</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     LAWS
+══════════════════════════════ -->
+<section id="laws">
+  <div class="sec-label">Фундамент · Правила</div>
+  <h2 class="sec-title">Законы<br><em>Системы</em></h2>
+
+  <div class="laws-cols">
+    <div class="law-panel yes">
+      <div class="law-panel-head">
+        <span class="law-icon">✅</span>
+        <h3>ОБЯЗАТЕЛЬНО ДЕЛАТЬ</h3>
+      </div>
+
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Подъём в одно время каждый день</div>
+          <div class="law-item-sub">Включая выходные. Тело настраивает биоритмы за 21 день. Ричард будил дочерей в 6:00 без исключений.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Тренировки 5–6 раз в неделю</div>
+          <div class="law-item-sub">Минимум. Серена тренировалась 6 из 7 дней даже в "межсезонье". 1 день отдых — обязателен.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Белок в каждом приёме пищи</div>
+          <div class="law-item-sub">Минимум 25–30г белка: яйца, куриная грудка, рыба, бобовые. Мышцы строятся за столом.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Планировать следующий день вечером</div>
+          <div class="law-item-sub">10 минут перед сном. Запиши 3 главных задачи. Мозг работает над ними ночью.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">1 тяжёлое действие каждый день</div>
+          <div class="law-item-sub">То, что откладывал. То, что страшно. Это формирует характер сильнее любой тренировки.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Держать пространство в порядке</div>
+          <div class="law-item-sub">Чистый стол = чистый ум. Ричард следил за порядком дома как за дисциплиной в жизни.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Учиться 20–30 минут в день</div>
+          <div class="law-item-sub">Книга, курс, документальный фильм. Умный спортсмен принимает лучшие решения под давлением.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Пить 2.5–3 литра воды</div>
+          <div class="law-item-sub">Обезвоживание 2% снижает силу на 20%. Серена всегда носила бутылку воды.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Записывать прогресс каждую неделю</div>
+          <div class="law-item-sub">Дневник тренировок. Что было до, что стало. Это мотивирует лучше любого видео.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Ложиться до 23:30</div>
+          <div class="law-item-sub">Гормон роста выделяется в 22:00–02:00. Поздний сон — это удар по физическому прогрессу.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="law-panel no">
+      <div class="law-panel-head">
+        <span class="law-icon">❌</span>
+        <h3>СТРОГО ЗАПРЕЩЕНО</h3>
+      </div>
+
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Пропускать тренировки без причины</div>
+          <div class="law-item-sub">Серена пропускала только при травме или болезни. "Нет настроения" — не причина. Это и есть момент роста.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Открывать телефон первым делом утром</div>
+          <div class="law-item-sub">Первые 30 минут — твои. Телефон немедленно переводит тебя в реактивный режим. Ты теряешь день ещё до начала.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Соцсети более 1 часа в день</div>
+          <div class="law-item-sub">Исследования: 2+ часа в соцсетях = снижение фокуса, рост тревожности, потеря мотивации. Инструмент, не жизнь.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Мусорная еда чаще 1 раза в неделю</div>
+          <div class="law-item-sub">Сахар, фастфуд, газировка разрушают восстановление. Ты тренируешься 10 часов и портишь всё одной едой.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Жить без плана</div>
+          <div class="law-item-sub">Без плана ты действуешь по чужому плану. Ричард планировал на годы вперёд.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Сравнивать себя с другими публично</div>
+          <div class="law-item-sub">Единственное сравнение — ты вчера и ты сегодня. Внешние сравнения убивают фокус.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Тренироваться через острую боль</div>
+          <div class="law-item-sub">Дискомфорт — да. Острая боль — нет. Травма выключает тебя на месяцы. Слушай тело.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Ложиться после 01:00</div>
+          <div class="law-item-sub">Хронический недосып снижает тестостерон, кортизол растёт, мышцы не растут. Поздние ночи = анти-тренировка.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Окружать себя людьми без цели</div>
+          <div class="law-item-sub">Ричард специально изолировал дочерей от людей, которые "тянут вниз". Окружение формирует стандарты.</div>
+        </div>
+      </div>
+      <div class="law-item">
+        <div class="law-dot"></div>
+        <div>
+          <div class="law-item-main">Работать без восстановления</div>
+          <div class="law-item-sub">Перетренированность — реальная проблема. Серена всегда включала дни восстановления в программу.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <div class="warning-title">⚠️ Главная ошибка начинающих</div>
+    <p>
+      Большинство людей нарушают все правила в первую же неделю и говорят «система не работает». Система работает — <strong>не работаешь ты</strong>. Начни с <strong>5 правил из 10</strong>. Соблюдай их 7 дней подряд. Затем добавляй следующие. Ричард Уильямс вводил новые требования постепенно — не всё сразу.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     PILLARS / DIRECTIONS
+══════════════════════════════ -->
+<section id="pillars">
+  <div class="sec-label">Направления · Развитие</div>
+  <h2 class="sec-title">5 Направлений<br><em>Роста</em></h2>
+
+  <div class="pillars-grid">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <div class="pillar-icon">💪</div>
+      <div class="pillar-name">Физическое</div>
+      <p class="pillar-desc">Тело — твой основной инструмент. Без физической базы всё остальное развалится. Сила, выносливость, гибкость, скорость.</p>
+      <ul class="pillar-detail">
+        <li>Силовые тренировки 3–4 раза в неделю</li>
+        <li>Кардио/интервалы 2–3 раза в неделю</li>
+        <li>Растяжка и мобильность ежедневно</li>
+        <li>Прогрессия нагрузки каждые 2 недели</li>
+        <li>Запись рабочих весов и результатов</li>
+        <li>Восстановление как часть тренировки</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <div class="pillar-icon">🧠</div>
+      <div class="pillar-name">Ментальное</div>
+      <p class="pillar-desc">Ментальная сила — то, что отличает хорошего от великого. Серена проигрывала в голове до того, как выходила на корт — и научилась это исправлять.</p>
+      <ul class="pillar-detail">
+        <li>Медитация 10 минут в день</li>
+        <li>Визуализация целей перед сном</li>
+        <li>Дыхательные практики при стрессе</li>
+        <li>Работа со спортивным психологом (или книги)</li>
+        <li>Ведение дневника мыслей и эмоций</li>
+        <li>Работа с негативными установками</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <div class="pillar-icon">🥗</div>
+      <div class="pillar-name">Питание</div>
+      <p class="pillar-desc">Ты — то, что ты ешь. Буквально. Топливо определяет производительность. Ричард контролировал питание дочерей с детства.</p>
+      <ul class="pillar-detail">
+        <li>Белок в каждом приёме пищи (25–35г)</li>
+        <li>Сложные углеводы до тренировки</li>
+        <li>Здоровые жиры: орехи, авокадо, рыба</li>
+        <li>Минимум обработанных продуктов</li>
+        <li>2.5–3 литра воды в день</li>
+        <li>Приём пищи каждые 3–4 часа</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">04</div>
+      <div class="pillar-icon">😴</div>
+      <div class="pillar-name">Восстановление</div>
+      <p class="pillar-desc">Рост происходит не во время тренировки — а после неё, во сне. Серена называла сон своей суперсилой. Это не метафора.</p>
+      <ul class="pillar-detail">
+        <li>8–9 часов сна строго</li>
+        <li>Одно время отбоя каждый день</li>
+        <li>Активное восстановление: йога, ходьба</li>
+        <li>Контрастный душ после тренировок</li>
+        <li>Полный день отдыха раз в неделю</li>
+        <li>Без экранов за час до сна</li>
+      </ul>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">05</div>
+      <div class="pillar-icon">📚</div>
+      <div class="pillar-name">Образование</div>
+      <p class="pillar-desc">Ричард настоял: Серена и Венус учились как все. Знания — это запасной план и инструмент для принятия умных решений.</p>
+      <ul class="pillar-detail">
+        <li>Оценки не ниже B — непреговариваемо</li>
+        <li>Ежедневное чтение 20–30 минут</li>
+        <li>1 онлайн-курс в месяц (любая тема)</li>
+        <li>Интерес к бизнесу и финансам</li>
+        <li>Изучение тактики и стратегии своего вида</li>
+        <li>Менторы и ролевые модели вне спорта</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     DAILY SCHEDULE
+══════════════════════════════ -->
+<section id="schedule">
+  <div class="sec-label">Ежедневно · Расписание</div>
+  <h2 class="sec-title">Режим<br><em>По Часам</em></h2>
+  <p style="color:var(--muted2);font-size:14px;margin-bottom:32px;max-width:600px;">Нажми на блок чтобы раскрыть подробности. Каждое время имеет объяснение — зачем именно так.</p>
+
+  <div id="sched-list">
+
+    <div class="sched-day active" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">06:00</div>
+        <div>
+          <div class="sched-title">Подъём — без телефона</div>
+          <div class="sched-sub">Первое действие дня формирует его тон</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-s">РЕЖИМ</span><span class="stag stag-m">МЕНТАЛ</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Просыпайся в одно и то же время — даже в выходные. Это не пытка, это синхронизация биоритмов. После 21 дня ты будешь просыпаться сам, без будильника.</p>
+        <ul>
+          <li>Встань немедленно — не лежи в постели</li>
+          <li>Выпей стакан воды (250мл) — тело обезвожено после сна</li>
+          <li>Телефон — только через 30 минут</li>
+          <li>Открой шторы, впусти свет — это запускает кортизол</li>
+        </ul>
+        <div class="why">Серена: "Каждое утро я говорила себе что-то хорошее перед тем как начать день. Это звучит просто, но меняет всё."</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">06:10</div>
+        <div>
+          <div class="sched-title">Зарядка + растяжка (20–30 мин)</div>
+          <div class="sched-sub">Запуск тела, активация нервной системы</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-t">ТЕЛО</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Не жёсткая тренировка — плавный запуск. Цель: поднять пульс, разогреть суставы, активировать мышцы. Занимает 20–30 минут.</p>
+        <ul>
+          <li>Суставная гимнастика: шея, плечи, бёдра, колени (5 мин)</li>
+          <li>Динамическая растяжка: выпады, повороты, наклоны (10 мин)</li>
+          <li>Прыжки на месте / бёрпи / прыжковые упражнения (5–10 мин)</li>
+          <li>Глубокое дыхание: 5 вдохов на 4 счёта, выдох на 6</li>
+        </ul>
+        <div class="why">Научно: утренняя активация повышает уровень нейромедиаторов — дофамина и серотонина — что улучшает фокус на 40% в течение дня.</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">06:40</div>
+        <div>
+          <div class="sched-title">Медитация / визуализация (10 мин)</div>
+          <div class="sched-sub">Программирование мозга на день</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-m">МЕНТАЛ</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Ричард заставлял дочерей "видеть" победу до того, как она происходила. Это не эзотерика — это нейропластичность. Мозг не отличает реальное переживание от воображаемого.</p>
+        <ul>
+          <li>Закрой глаза, сядь ровно</li>
+          <li>Прокрути идеальный день или главную цель в голове</li>
+          <li>Почувствуй победу телесно — не просто "думай"</li>
+          <li>3 глубоких вдоха, открой глаза</li>
+        </ul>
+        <div class="why">Венус: "Папа говорил нам: ты уже чемпион — просто ещё не все об этом знают. Я верила в это. И это стало правдой."</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">07:00</div>
+        <div>
+          <div class="sched-title">Завтрак — высокобелковый</div>
+          <div class="sched-sub">Топливо на первую половину дня</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-f">ПИТАНИЕ</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Завтрак — самый важный приём пищи для спортсмена. Протеин + сложные углеводы = энергия без скачков сахара.</p>
+        <ul>
+          <li>Яйца (3–4 штуки): омлет, варёные, глазунья</li>
+          <li>Овсянка (60–80г сухой) с ягодами</li>
+          <li>1 фрукт: банан, яблоко, апельсин</li>
+          <li>Горсть орехов (грецкие, миндаль)</li>
+          <li>Вода (500мл) или зелёный чай — без сахара</li>
+        </ul>
+        <div class="why">Нельзя: сладкие хлопья, сок из пакета, белый хлеб, кофе натощак. Это спайк сахара и энергетический обвал через 1.5 часа.</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">08:00</div>
+        <div>
+          <div class="sched-title">Основная тренировка (1.5–2 часа)</div>
+          <div class="sched-sub">Главный блок дня — полная отдача</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-t">ТЕЛО</span><span class="stag stag-t">КАРДИО</span></div>
+      </div>
+      <div class="sched-body">
+        <p>По расписанию недели: силовая, интервальная, спринты или йога. Это не прогулка — это работа. 100% фокус, телефон убран.</p>
+        <ul>
+          <li>Разминка 10–15 минут обязательна</li>
+          <li>Основная работа 60–75 минут</li>
+          <li>Заминка + растяжка 15 минут</li>
+          <li>Запись результатов после каждой тренировки</li>
+          <li>Вода 600–800мл во время тренировки</li>
+        </ul>
+        <div class="why">Ричард записывал каждую тренировку дочерей на видео. Разбор ошибок — часть сессии. Ты не можешь улучшить то, что не измеряешь.</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">10:00</div>
+        <div>
+          <div class="sched-title">Восстановление после тренировки (30 мин)</div>
+          <div class="sched-sub">Запуск процессов восстановления мышц</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-r">ВОССТ.</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Большинство игнорирует восстановление. Это и есть разница между прогрессом и топтанием на месте.</p>
+        <ul>
+          <li>Белковый перекус сразу после тренировки (30г белка)</li>
+          <li>Статическая растяжка 15 минут</li>
+          <li>Холодный/контрастный душ (опционально)</li>
+          <li>Если есть — лёгкий массаж или самомассаж роликом</li>
+        </ul>
+        <div class="why">Серена: "Восстановление — это тоже тренировка. Если ты не восстанавливаешься правильно, ты просто разрушаешь тело."</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">10:30</div>
+        <div>
+          <div class="sched-title">Продуктивный блок (2–3 часа)</div>
+          <div class="sched-sub">Работа / учёба / главный проект</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-m">УМ</span><span class="stag stag-s">ФОКУС</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Мозг после тренировки работает на пике. Этот блок — для самой важной умственной работы дня.</p>
+        <ul>
+          <li>Телефон в авиарежиме</li>
+          <li>Уведомления выключены</li>
+          <li>Сессии по 50 минут + 10 минут отдых (метод Помодоро)</li>
+          <li>Только одна задача за раз — многозадачность снижает качество на 40%</li>
+        </ul>
+        <div class="why">Ричард говорил: "Теннис — не единственная цель. Вы должны уметь жить после тенниса." Венус открыла бизнес, Серена стала инвестором.</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">13:00</div>
+        <div>
+          <div class="sched-title">Обед + короткий отдых</div>
+          <div class="sched-sub">Дозаправка и восстановление в середине дня</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-f">ПИТАНИЕ</span><span class="stag stag-r">ОТДЫХ</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Полноценный приём пищи. Не перекус. Не еда перед экраном. Есть осознанно — без телефона.</p>
+        <ul>
+          <li>Белок: куриная грудка, рыба, индейка, творог (150–200г)</li>
+          <li>Сложные углеводы: рис, гречка, картофель (150г)</li>
+          <li>Овощи: любые, много (200–300г)</li>
+          <li>20-минутный отдых после еды — можно лечь</li>
+          <li>Вода 400мл</li>
+        </ul>
+        <div class="why">20-минутный дневной отдых повышает когнитивные функции и физическую производительность на 30% в оставшейся части дня.</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">14:00</div>
+        <div>
+          <div class="sched-title">Второй рабочий / учебный блок</div>
+          <div class="sched-sub">Продолжение задач дня</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-m">УМ</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Если нужна вторая тренировка или активность — она здесь. Если нет — продолжение умственной работы.</p>
+        <ul>
+          <li>Вторая тренировка (если запланирована): лёгкая, 45–60 мин</li>
+          <li>Или: работа над проектом / учёба / курс</li>
+          <li>Прогулка 30–40 минут (даже просто двигаться)</li>
+        </ul>
+        <div class="why">Физическая активность во второй половине дня улучшает качество ночного сна. Даже 30-минутная прогулка считается.</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">18:30</div>
+        <div>
+          <div class="sched-title">Ужин — лёгкий, белковый</div>
+          <div class="sched-sub">Последний полноценный приём пищи</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-f">ПИТАНИЕ</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Ужин лёгкий — без тяжёлых углеводов. Цель: дать телу белок для ночного восстановления без лишнего жира.</p>
+        <ul>
+          <li>Рыба (лосось, тунец) или яйца</li>
+          <li>Много овощей (тушёные, свежие)</li>
+          <li>Творог или греческий йогурт как десерт</li>
+          <li>Без хлеба, без риса, без картошки вечером</li>
+          <li>Последний приём пищи за 2–3 часа до сна</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">19:30</div>
+        <div>
+          <div class="sched-title">Чтение / обучение (30 мин)</div>
+          <div class="sched-sub">Ежедневное инвестирование в ум</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-m">УМ</span></div>
+      </div>
+      <div class="sched-body">
+        <p>30 минут книги в день = 1 книга в месяц = 12 книг в год. Серена читала как минимум одну книгу в месяц. Ричард читал вслух всей семье.</p>
+        <ul>
+          <li>Биографии чемпионов</li>
+          <li>Книги по психологии и самодисциплине</li>
+          <li>Онлайн-курс (один урок в день)</li>
+          <li>Документальный фильм о спортсменах</li>
+        </ul>
+        <div class="why">Рекомендации: "Мышление чемпионов" — Боб Ротелла, "Мышление" — Кэрол Двек, "Атомные привычки" — Джеймс Клир.</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">20:30</div>
+        <div>
+          <div class="sched-title">Разбор дня + план завтра (15 мин)</div>
+          <div class="sched-sub">Ежедневная точка роста</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-m">МЕНТАЛ</span><span class="stag stag-s">ПЛАН</span></div>
+      </div>
+      <div class="sched-body">
+        <p>15 минут, которые делают тебя лучше каждый день. Ричард проводил разборы с дочерями после каждой тренировки. Что работает — делать больше. Что нет — исправить.</p>
+        <ul>
+          <li>3 вещи, которые получились сегодня</li>
+          <li>1 вещь, которую можно было сделать лучше</li>
+          <li>3 главных задачи на завтра (запиши)</li>
+          <li>Проверь выполнение плана за сегодня</li>
+        </ul>
+        <div class="why">Люди, которые ведут дневник планирования, достигают целей на 42% чаще — исследование Доминиканского университета.</div>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">21:30</div>
+        <div>
+          <div class="sched-title">Подготовка ко сну — цифровой детокс</div>
+          <div class="sched-sub">Последний час без экранов</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-r">СОН</span><span class="stag stag-m">МЕНТАЛ</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Голубой свет экранов блокирует выработку мелатонина на 2–3 часа. Ты технически не можешь нормально заснуть, если сидел в телефоне до 22:30.</p>
+        <ul>
+          <li>Телефон убрать или перевести в авиарежим</li>
+          <li>Лёгкая растяжка лёжа (10 минут)</li>
+          <li>Тёплый душ или ванна (снижает температуру тела — вызывает сонливость)</li>
+          <li>Тихая музыка или белый шум</li>
+          <li>Медитация или дыхание 4-7-8</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sched-day" onclick="toggleSched(this)">
+      <div class="sched-header">
+        <div class="sched-time">22:30</div>
+        <div>
+          <div class="sched-title">Отбой — 8–9 часов сна</div>
+          <div class="sched-sub">Важнейшая тренировка дня</div>
+        </div>
+        <div class="sched-tags"><span class="stag stag-r">СОН</span></div>
+      </div>
+      <div class="sched-body">
+        <p>Гормон роста выделяется в 22:00–02:00. Мышцы восстанавливаются. Мозг консолидирует память. Кортизол нормализуется. Сон — это не потеря времени. Это суперсила.</p>
+        <ul>
+          <li>Тёмная комната (маска для сна если нужно)</li>
+          <li>Температура 18–20°С — идеал для сна</li>
+          <li>Тишина или белый шум</li>
+          <li>Никаких мыслей о завтра — план уже записан</li>
+        </ul>
+        <div class="why">Серена Уильямс: "Мой сон — это моя суперсила. Я отношусь к нему так же серьёзно, как к тренировкам."</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     14-DAY CALENDAR
+══════════════════════════════ -->
+<section id="calendar">
+  <div class="sec-label">Расписание · 14 Дней</div>
+  <h2 class="sec-title">Календарь<br><em>14 Дней</em></h2>
+
+  <div class="cal-nav">
+    <button class="cal-btn active" onclick="showWeek(0,this)">Неделя 1 — Вход в режим</button>
+    <button class="cal-btn" onclick="showWeek(1,this)">Неделя 2 — Усиление</button>
+  </div>
+
+  <!-- WEEK 1 -->
+  <div class="cal-week active" id="cw0">
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">1</div><div class="dw">ПН</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 Подъём</div>
+        <div class="cal-cell-detail">Вода, зарядка 20 мин, медитация 10 мин, завтрак</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Силовая: Ноги</div>
+        <div class="cal-cell-detail">Присед 4×10, выпады 3×12, румынская тяга 3×10, кор 3×30 сек, планка 1 мин</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Чтение 30 мин</div>
+        <div class="cal-cell-detail">Страницы 1–25 книги по выбору. Дневник: цели на 14 дней</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Без телефона с 21:30. Фиксация: что удалось в день 1</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">2</div><div class="dw">ВТ</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 + медитация 10 мин</div>
+        <div class="cal-cell-detail">Визуализация главной цели. Завтрак с белком</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Интервалы</div>
+        <div class="cal-cell-detail">Разминка 10 мин, 10×100м бег (отдых 60 сек между), заминка растяжка 15 мин</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Онлайн-курс урок 1</div>
+        <div class="cal-cell-detail">20–30 минут обучения. Записать главную мысль урока</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Записать: тело болит? хорошо — значит работало</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">3</div><div class="dw">СР</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 — без телефона</div>
+        <div class="cal-cell-detail">Зарядка. Закрепи привычку: 3 дня подряд = начало</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Силовая: Спина + Бицепс</div>
+        <div class="cal-cell-detail">Подтягивания 3×макс, тяга гантелей 4×10, горизонтальные тяги 3×12, бицепс 3×12</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Чтение 30 мин</div>
+        <div class="cal-cell-detail">Страницы 25–50. Что ты узнал сегодня — 1 предложение в дневник</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">3 дня без пропусков — первая победа</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">4</div><div class="dw">ЧТ</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 + растяжка 15 мин</div>
+        <div class="cal-cell-detail">Фокус на мобильности. Дыхательные упражнения</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Спринты + Кор</div>
+        <div class="cal-cell-detail">8×60м спринт (отдых 90 сек), суперсет кор: скручивания 3×20, планка 3×45 сек, подъём ног 3×15</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Полезная статья</div>
+        <div class="cal-cell-detail">Прочитать статью по своей теме. Выписать 3 идеи</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Оценка дня 1–10. Что поднять завтра?</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">5</div><div class="dw">ПТ</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 — зарядка</div>
+        <div class="cal-cell-detail">5 дней подряд. Ты уже делаешь то, что большинство не делает никогда</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Силовая: Грудь + Трицепс</div>
+        <div class="cal-cell-detail">Жим лёжа / отжимания 4×10, разводка 3×12, жим узким 3×10, трицепс на блоке 3×12</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Курс — урок 2</div>
+        <div class="cal-cell-detail">Закрепи материал прошлого урока. Новый урок. Практическое задание</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Завтра лёгкий день. Заслужил.</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">6</div><div class="dw">СБ</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">07:00 (чуть позже)</div>
+        <div class="cal-cell-detail">Медитация 15 мин. Неспешный завтрак. Без суеты</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Активность</div>
+        <div class="cal-cell-main">Йога / Мобильность (40 мин)</div>
+        <div class="cal-cell-detail">Полное тело. Фокус на проблемных зонах. Дыхание. Это тоже тренировка.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Фильм / документалка</div>
+        <div class="cal-cell-detail">Спортивная документалка: King Richard, The Last Dance, Icarus, Senna</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">23:00</div>
+        <div class="cal-cell-detail">Один выходной — чуть позже. Но не после 00:00.</div>
+      </div>
+    </div>
+
+    <div class="cal-day rest">
+      <div class="cal-day-num"><div class="dn">7</div><div class="dw">ВС</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">День отдыха</div>
+        <div class="cal-cell-main">Прогулка 40–60 мин</div>
+        <div class="cal-cell-detail">Без гаджетов. На улице. Свежий воздух — активное восстановление</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Активность</div>
+        <div class="cal-cell-main">Полный отдых тела</div>
+        <div class="cal-cell-detail">Никаких тренировок. Тело восстанавливается. Это не лень — это программа.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Итоги недели 1</div>
+        <div class="cal-cell-detail">Дневник: 7 дней сделано. Что изменилось? Что даётся тяжело? Цели на неделю 2</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Первая неделя закончена. Ты в топ 5% людей, которые начали и не бросили.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WEEK 2 -->
+  <div class="cal-week" id="cw1">
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">8</div><div class="dw">ПН</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 — автопилот</div>
+        <div class="cal-cell-detail">Неделя 2. Привычка уже есть. Теперь усиливаем нагрузку.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Силовая: Ноги (тяжелее)</div>
+        <div class="cal-cell-detail">Присед 4×12 (+5кг), болгарский сплит 3×10, становая 3×8, прыжки на ящик 3×8, кор 4 упражнения</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Чтение 30 мин</div>
+        <div class="cal-cell-detail">+25 страниц. Итого: 50 страниц за неделю 2</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">День 8. Это уже не случайность — это система</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">9</div><div class="dw">ВТ</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 + медитация</div>
+        <div class="cal-cell-detail">Визуализация: представь себя через 30 дней</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Интервалы (+2 повтора)</div>
+        <div class="cal-cell-detail">12×100м (отдых 50 сек — короче!), + 5 мин темповой бег, заминка 15 мин</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Курс — урок 3</div>
+        <div class="cal-cell-detail">Практическое задание из урока. Запись ключевых выводов</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Ощущение? Запиши 1 словом</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">10</div><div class="dw">СР</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 — растяжка</div>
+        <div class="cal-cell-detail">10 дней подряд. Рубеж пройден. Дальше легче.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Силовая: Спина (прогрессия)</div>
+        <div class="cal-cell-detail">Подтягивания 4×макс, тяга штанги в наклоне 4×10, тяга к поясу 3×12, гиперэкстензия 3×15</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Чтение 30 мин</div>
+        <div class="cal-cell-detail">Разбор главы. Главная мысль — в дневник. 1 цитата, которая зацепила.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Спина болит — значит растёт</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">11</div><div class="dw">ЧТ</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 — кор + дыхание</div>
+        <div class="cal-cell-detail">5 минут дыхательных упражнений. Сильный кор — основа любого спорта</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Кроссфит-комплекс</div>
+        <div class="cal-cell-detail">10 мин AMRAP: 10 бёрпи + 15 присед + 20 скручиваний. Запиши сколько раундов. Следующий раз — больше.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Курс — урок 4</div>
+        <div class="cal-cell-detail">Практика. Применение к своей жизни прямо сейчас.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Завтра последняя тяжёлая тренировка недели</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">12</div><div class="dw">ПТ</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">06:00 — медитация</div>
+        <div class="cal-cell-detail">12 дней. Ты уже не тот, что 12 дней назад.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Тренировка</div>
+        <div class="cal-cell-main">Взрывная силовая</div>
+        <div class="cal-cell-detail">Прыжки в длину 4×5, выпрыгивания со штангой 3×6, взрывные отжимания 3×8, медбол (если есть) 3×10</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Чтение — 50 страниц итого</div>
+        <div class="cal-cell-detail">Финиш первой книги или половина. Что понял? Как применишь?</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">Последний рабочий день недели. Заслужил отдых.</div>
+      </div>
+    </div>
+
+    <div class="cal-day">
+      <div class="cal-day-num"><div class="dn">13</div><div class="dw">СБ</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Утро</div>
+        <div class="cal-cell-main">07:00 — растяжка</div>
+        <div class="cal-cell-detail">Полная растяжка 30 минут. Всё тело. Наслаждайся.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Активность</div>
+        <div class="cal-cell-main">Бассейн / прогулка</div>
+        <div class="cal-cell-detail">Активное восстановление. Плавание 30 мин или длинная прогулка 60 мин.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Документалка / вдохновение</div>
+        <div class="cal-cell-detail">King Richard, или "Серена: в игре" (Netflix). Смотри иначе — как у них построен день.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">23:00</div>
+        <div class="cal-cell-detail">Суббота — чуть позже. Но режим держим.</div>
+      </div>
+    </div>
+
+    <div class="cal-day rest">
+      <div class="cal-day-num"><div class="dn">14</div><div class="dw">ВС</div></div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">День отдыха</div>
+        <div class="cal-cell-main">Прогулка + тишина</div>
+        <div class="cal-cell-detail">Час без телефона. Думай. Мозгу нужна тишина.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Восстановление</div>
+        <div class="cal-cell-main">Полный отдых</div>
+        <div class="cal-cell-detail">Тело восстанавливается. Мышцы растут именно сейчас.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Вечер</div>
+        <div class="cal-cell-main">Большой итог 14 дней</div>
+        <div class="cal-cell-detail">Запиши: вес, подтягивания, присед, бег. Сравни с днём 1. Что изменилось в голове? Цели на дни 15–30.</div>
+      </div>
+      <div class="cal-cell">
+        <div class="cal-cell-label">Отбой</div>
+        <div class="cal-cell-main">22:30</div>
+        <div class="cal-cell-detail">14 дней. Ты доказал себе, что можешь. Теперь не останавливайся.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     CONDITIONS
+══════════════════════════════ -->
+<section id="conditions">
+  <div class="sec-label">Условия · Полный список</div>
+  <h2 class="sec-title">Все<br><em>Условия</em></h2>
+
+  <div class="cond-grid">
+    <div class="cond-card">
+      <div class="cond-title">Физические условия</div>
+      <div class="cond-sub">Тело · Тренировки</div>
+      <ul class="cond-list">
+        <li>Минимум 5 тренировок в неделю — не 3, не 4</li>
+        <li>Разминка перед каждой тренировкой — без исключений</li>
+        <li>Заминка после каждой тренировки — растяжка 10–15 мин</li>
+        <li>Запись каждой тренировки: упражнения, веса, повторения</li>
+        <li>Прогрессия нагрузки каждые 1–2 недели</li>
+        <li>1 полный день отдыха в неделю обязателен</li>
+        <li>При травме — полная остановка и восстановление</li>
+        <li>Тренировки только в трезвом и отдохнувшем состоянии</li>
+        <li>Вода во время тренировки: минимум 600мл</li>
+      </ul>
+    </div>
+    <div class="cond-card green">
+      <div class="cond-title">Условия питания</div>
+      <div class="cond-sub">Топливо · Восстановление</div>
+      <ul class="cond-list">
+        <li>Белок в каждом приёме пищи (25–30г минимум)</li>
+        <li>3 полных приёма пищи в день — не перекусы</li>
+        <li>Последний приём пищи за 2–3 часа до сна</li>
+        <li>2.5–3 литра воды ежедневно</li>
+        <li>Завтрак в течение 60 минут после подъёма</li>
+        <li>Белковый перекус в течение 30 мин после тренировки</li>
+        <li>Мусорная еда — не чаще 1 раза в неделю</li>
+        <li>Алкоголь — не чаще 1 раза в неделю и в малых дозах</li>
+        <li>Газировка, пакетированные соки — полностью исключить</li>
+      </ul>
+    </div>
+    <div class="cond-card blue">
+      <div class="cond-title">Условия режима</div>
+      <div class="cond-sub">Сон · Распорядок</div>
+      <ul class="cond-list">
+        <li>Подъём в 06:00 — 7 дней в неделю (включая выходные)</li>
+        <li>Отбой до 22:30 — без исключений</li>
+        <li>8–9 часов сна — минимум, не максимум</li>
+        <li>Без телефона 30 минут после подъёма</li>
+        <li>Без экранов за 60 минут до сна</li>
+        <li>Тёмная и прохладная комната для сна (18–20°С)</li>
+        <li>Один и тот же распорядок каждый день</li>
+      </ul>
+    </div>
+    <div class="cond-card red">
+      <div class="cond-title">Условия для ума</div>
+      <div class="cond-sub">Обучение · Фокус</div>
+      <ul class="cond-list">
+        <li>Чтение или обучение минимум 20 минут ежедневно</li>
+        <li>Планирование следующего дня каждый вечер</li>
+        <li>Разбор прошедшего дня: 3 минуты письменно</li>
+        <li>Медитация или тишина 10 минут — утром или вечером</li>
+        <li>Соцсети — не более 60 минут в день</li>
+        <li>Новости — не более 15 минут, только утром</li>
+        <li>Один онлайн-курс в месяц (любая тема)</li>
+        <li>Дневник тренировок и целей — обязателен</li>
+      </ul>
+    </div>
+    <div class="cond-card">
+      <div class="cond-title">Условия среды</div>
+      <div class="cond-sub">Пространство · Окружение</div>
+      <ul class="cond-list">
+        <li>Чистый рабочий стол каждый вечер</li>
+        <li>Чистая комната — базовое требование</li>
+        <li>Одежда приготовлена с вечера</li>
+        <li>Спортивная сумка собрана с вечера</li>
+        <li>Окружение: ограничить время с людьми без цели</li>
+        <li>Телефон — инструмент, убирать его с глаз долой</li>
+        <li>Рабочее место только для работы — не для соцсетей</li>
+      </ul>
+    </div>
+    <div class="cond-card green">
+      <div class="cond-title">Условия дисциплины</div>
+      <div class="cond-sub">Характер · Исполнение</div>
+      <ul class="cond-list">
+        <li>Слово данное себе — выполнять. Всегда.</li>
+        <li>Делать тяжёлое дело первым (принцип "лягушки")</li>
+        <li>Один пропуск правила = признать, не игнорировать</li>
+        <li>Не ждать мотивации — действовать без неё</li>
+        <li>Сравнивать себя только с собой вчерашним</li>
+        <li>При падении — возвращаться на следующий же день</li>
+        <li>Гибкость в тактике, жёсткость в принципах</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     ATHLETE QUOTES
+══════════════════════════════ -->
+<section id="athlete-quotes">
+  <div class="sec-label">Голоса · Чемпионы</div>
+  <h2 class="sec-title">Цитаты<br><em>Атлетов</em></h2>
+
+  <div class="quotes-wall">
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Я никогда не проигрывала матч. Я просто заканчивала время до того, как выиграть.</p>
+      <div class="q-person">
+        <div class="q-avatar">СВ</div>
+        <div>
+          <div class="q-name">Серена Уильямс</div>
+          <div class="q-title">23-кратная чемпионка Большого шлема</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Дисциплина — это мост между целями и достижениями. Хочешь достичь — строй мост каждый день.</p>
+      <div class="q-person">
+        <div class="q-avatar">КБ</div>
+        <div>
+          <div class="q-name">Коби Брайант</div>
+          <div class="q-title">5-кратный чемпион НБА</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Когда мне было 10 лет, я каждое утро просыпался и говорил: я выиграю Олимпиаду. Я повторял это 10 лет подряд. А потом выиграл.</p>
+      <div class="q-person">
+        <div class="q-avatar">МФ</div>
+        <div>
+          <div class="q-name">Майкл Фелпс</div>
+          <div class="q-title">23-кратный олимпийский чемпион</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Успех — это сумма маленьких усилий, повторённых день за днём. Один великий день не делает чемпиона — делает привычка.</p>
+      <div class="q-person">
+        <div class="q-avatar">РК</div>
+        <div>
+          <div class="q-name">Роберт Кийосаки</div>
+          <div class="q-title">Инвестор, автор "Богатый папа, бедный папа"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Я тренировался в 4 утра, потому что никто другой так не делал. Это было моё преимущество. Пока все спали — я работал.</p>
+      <div class="q-person">
+        <div class="q-avatar">КБ</div>
+        <div>
+          <div class="q-name">Коби Брайант</div>
+          <div class="q-title">"Ментальность Мамбы"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Мои голы — это не случайность. Это результат тысяч часов тренировок, которые никто не видел. Я работал когда другие праздновали.</p>
+      <div class="q-person">
+        <div class="q-avatar">КР</div>
+        <div>
+          <div class="q-name">Криштиану Роналду</div>
+          <div class="q-title">5-кратный обладатель Золотого мяча</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Каждый день я ложился спать лучшим спортсменом, чем был утром. Это был мой единственный стандарт.</p>
+      <div class="q-person">
+        <div class="q-avatar">МФ</div>
+        <div>
+          <div class="q-name">Майкл Фелпс</div>
+          <div class="q-title">Тренировался 365 дней в году без выходных 5 лет</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Папа никогда не говорил нам "будьте лучшими". Он говорил: "Будьте готовы". Готовность — это дисциплина. Это было его слово.</p>
+      <div class="q-person">
+        <div class="q-avatar">ВВ</div>
+        <div>
+          <div class="q-name">Венус Уильямс</div>
+          <div class="q-title">7-кратная победительница Уимблдона</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-mark">"</div>
+      <p class="q-text">Сон — это не потерянное время. Сон — это когда тело строит тебя заново. Я никогда не жертвую сном ради тренировки.</p>
+      <div class="q-person">
+        <div class="q-avatar">СВ</div>
+        <div>
+          <div class="q-name">Серена Уильямс</div>
+          <div class="q-title">Известна 8–9-часовым режимом сна</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     NUTRITION
+══════════════════════════════ -->
+<section id="nutrition">
+  <div class="sec-label">Питание · Топливо</div>
+  <h2 class="sec-title">Еда<br><em>Чемпиона</em></h2>
+
+  <div class="nutr-grid">
+    <div class="nutr-card">
+      <div class="nutr-time">07:00</div>
+      <div class="nutr-label">Завтрак — Запуск</div>
+      <div class="nutr-main">Белок + Сложные углеводы</div>
+      <ul class="nutr-items">
+        <li>3–4 яйца (омлет или варёные)</li>
+        <li>80г овсянки с ягодами</li>
+        <li>1 фрукт (банан / яблоко)</li>
+        <li>Горсть миндаля или грецких орехов</li>
+        <li>500мл воды или зелёный чай</li>
+      </ul>
+      <div class="nutr-why">Обеспечивает энергией на 4–5 часов без скачков сахара</div>
+    </div>
+    <div class="nutr-card">
+      <div class="nutr-time">10:30</div>
+      <div class="nutr-label">После тренировки — Восстановление</div>
+      <div class="nutr-main">Быстрый белок + Углеводы</div>
+      <ul class="nutr-items">
+        <li>Протеиновый коктейль (или 5 яичных белков)</li>
+        <li>Банан</li>
+        <li>200мл молока или кефира</li>
+        <li>Приём в течение 30 мин после тренировки</li>
+      </ul>
+      <div class="nutr-why">Закрывает белково-углеводное окно. Мышцы восстанавливаются быстрее на 40%</div>
+    </div>
+    <div class="nutr-card">
+      <div class="nutr-time">13:00</div>
+      <div class="nutr-label">Обед — Основной</div>
+      <div class="nutr-main">Полноценный приём</div>
+      <ul class="nutr-items">
+        <li>150–200г куриной грудки / рыбы</li>
+        <li>150г гречки / риса / картофеля</li>
+        <li>200–300г овощей (свежих или тушёных)</li>
+        <li>1 ст.л. оливкового масла</li>
+        <li>400мл воды</li>
+      </ul>
+      <div class="nutr-why">Главный приём пищи дня. Даёт энергию на вторую половину</div>
+    </div>
+    <div class="nutr-card">
+      <div class="nutr-time">16:00</div>
+      <div class="nutr-label">Перекус — Поддержка</div>
+      <div class="nutr-main">Белок + Здоровые жиры</div>
+      <ul class="nutr-items">
+        <li>200г греческого йогурта</li>
+        <li>Горсть орехов</li>
+        <li>Или: 2 яйца + огурец</li>
+        <li>Или: 100г творога + ягоды</li>
+        <li>300мл воды</li>
+      </ul>
+      <div class="nutr-why">Поддерживает уровень энергии, предотвращает вечернее переедание</div>
+    </div>
+    <div class="nutr-card">
+      <div class="nutr-time">18:30</div>
+      <div class="nutr-label">Ужин — Лёгкий</div>
+      <div class="nutr-main">Белок + Овощи (без тяжёлых углеводов)</div>
+      <ul class="nutr-items">
+        <li>150–200г рыбы (лосось, тунец, треска)</li>
+        <li>Большой салат с оливковым маслом</li>
+        <li>Тушёные овощи (брокколи, шпинат, кабачок)</li>
+        <li>Или: 150г творога как альтернатива</li>
+        <li>Без хлеба. Без крупы. Без картошки.</li>
+      </ul>
+      <div class="nutr-why">Ночью тело восстанавливается — белок нужен, углеводы нет</div>
+    </div>
+    <div class="nutr-card">
+      <div class="nutr-time">21:00</div>
+      <div class="nutr-label">Вечерний перекус (опционально)</div>
+      <div class="nutr-main">Только если голоден</div>
+      <ul class="nutr-items">
+        <li>100г творога (казеиновый белок)</li>
+        <li>Ложка арахисовой пасты</li>
+        <li>Стакан кефира</li>
+        <li>Никаких углеводов на ночь</li>
+        <li>Стакан воды</li>
+      </ul>
+      <div class="nutr-why">Казеин из творога питает мышцы медленно в течение всей ночи</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     MINDSET
+══════════════════════════════ -->
+<section id="mindset">
+  <div class="sec-label">Голова · Мышление</div>
+  <h2 class="sec-title">7 Законов<br><em>Ума</em></h2>
+
+  <div class="mindset-items">
+
+    <div class="mind-item">
+      <div class="mind-accent"></div>
+      <div class="mind-num">1</div>
+      <div class="mind-content">
+        <h3>Идентичность первична — результаты вторичны</h3>
+        <p>Не "я стараюсь быть дисциплинированным". А "Я дисциплинированный человек". Ричард с детства говорил дочерям: "Вы чемпионки" — до первой победы. Идентичность формирует поведение, поведение создаёт результаты. Никак не наоборот.</p>
+        <div class="example">Практика: Каждое утро 3 раза скажи вслух: "Я человек, который делает то, что запланировал." Через 21 день ты начнёшь в это верить.</div>
+      </div>
+    </div>
+
+    <div class="mind-item">
+      <div class="mind-accent"></div>
+      <div class="mind-num">2</div>
+      <div class="mind-content">
+        <h3>Процесс важнее результата — всегда</h3>
+        <p>Победы и поражения — это информация, не приговор. Фелпс после провала на Олимпиаде 2004 вернулся и выиграл 8 медалей в 2008. Коби после каждого провала разбирал ошибки. Серена после каждого поражения говорила: "Что я узнала?" Не "почему мне не везёт?"</p>
+        <div class="example">Правило: после каждого поражения запиши 3 вещи, которые ты сделал хорошо, и 1 вещь для улучшения. Это разговор тренера, а не критика.</div>
+      </div>
+    </div>
+
+    <div class="mind-item">
+      <div class="mind-accent"></div>
+      <div class="mind-num">3</div>
+      <div class="mind-content">
+        <h3>Дискомфорт — это и есть работа, а не помеха</h3>
+        <p>Большинство людей останавливаются когда неудобно. Чемпионы начинают именно здесь. Серена тренировалась при температуре тела 38 при лёгком недомогании — не из мазохизма, а из принципа: дискомфорт — рабочее состояние, а не сигнал остановиться.</p>
+        <div class="example">Правило Коби: "Если на тренировке не было момента когда захотелось уйти — тренировка была недостаточно тяжёлой."</div>
+      </div>
+    </div>
+
+    <div class="mind-item">
+      <div class="mind-accent"></div>
+      <div class="mind-num">4</div>
+      <div class="mind-content">
+        <h3>Визуализация — это тренировка мозга</h3>
+        <p>Нейробиология: мозг не различает реальное и воображаемое переживание. Когда ты ярко представляешь победу — активируются те же нейронные цепи, что и при реальном действии. Ричард заставлял Серену визуализировать победы с 6 лет. Фелпс "проплывал" гонку в голове каждую ночь перед сном.</p>
+        <div class="example">Практика: 10 минут перед сном. Закрой глаза. Почувствуй победу телесно — ощущение в мышцах, дыхание, звук толпы. Не просто "подумай" — прочувствуй.</div>
+      </div>
+    </div>
+
+    <div class="mind-item">
+      <div class="mind-accent"></div>
+      <div class="mind-num">5</div>
+      <div class="mind-content">
+        <h3>Правило 1% — маленький прогресс каждый день</h3>
+        <p>+1% в день = ×37 за год. -1% в день = почти ноль за год. Не нужно быть идеальным. Нужно быть чуть лучше вчерашнего себя. Серена не стала лучшей за месяц. Она становилась чуть лучше 30 лет подряд.</p>
+        <div class="example">Вопрос на каждый день: "Что я могу сделать на 1% лучше сегодня по сравнению со вчера?" Один маленький ответ. Одно маленькое действие.</div>
+      </div>
+    </div>
+
+    <div class="mind-item">
+      <div class="mind-accent"></div>
+      <div class="mind-num">6</div>
+      <div class="mind-content">
+        <h3>Мотивация ненадёжна — система надёжна</h3>
+        <p>Мотивация — это чувство. Чувства меняются. Ричард Уильямс не ждал когда дочери "захотят" тренироваться. Расписание было системой, а не настроением. Коби говорил: "Я не иду в зал потому что хочу. Я иду потому что так устроен мой день." Дисциплина — это делать нужное когда не хочется.</p>
+        <div class="example">Правило: запланированная тренировка выполняется. Точка. Единственное исключение — травма или температура выше 38°. Всё остальное — отговорки.</div>
+      </div>
+    </div>
+
+    <div class="mind-item">
+      <div class="mind-accent"></div>
+      <div class="mind-num">7</div>
+      <div class="mind-content">
+        <h3>Окружение формирует стандарты</h3>
+        <p>Ты — среднее арифметическое пяти людей, с которыми проводишь больше всего времени. Ричард сознательно контролировал окружение дочерей. Он не позволял им проводить время с людьми, у которых не было целей. Это не высокомерие — это защита стандартов.</p>
+        <div class="example">Практика: оцени 5 людей, с которыми ты проводишь больше всего времени. Кто из них поднимает твои стандарты? Кто тянет вниз? Это твой реальный тренировочный зал.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     GOALS
+══════════════════════════════ -->
+<section id="goals">
+  <div class="sec-label">Результат · Цели</div>
+  <h2 class="sec-title">Цели на<br><em>14 Дней</em></h2>
+  <p style="color:var(--muted2);font-size:14px;margin-bottom:32px;max-width:600px;">Нажми на чекбокс когда выполнишь цель. Реальные, измеримые показатели.</p>
+
+  <div class="goals-grid">
+    <div class="goal-card">
+      <div class="goal-bar"></div>
+      <div class="goal-title">💪 Физические</div>
+      <ul class="goal-list">
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>Присед ×10 с собственным весом</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>3 км за менее чем 15 минут</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>10 подтягиваний подряд</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>Планка 2 минуты</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>25 отжиманий без остановки</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>Спринт 100м без задышки</li>
+      </ul>
+    </div>
+    <div class="goal-card b">
+      <div class="goal-bar"></div>
+      <div class="goal-title">📚 Умственные</div>
+      <ul class="goal-list">
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>100 страниц книги прочитано</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>4 урока онлайн-курса завершены</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>2 полезных статьи разобрано</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>14 дней дневника — без пропусков</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>1 документалка о спортсмене</li>
+      </ul>
+    </div>
+    <div class="goal-card r">
+      <div class="goal-bar"></div>
+      <div class="goal-title">🔥 Дисциплина</div>
+      <ul class="goal-list">
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>14 подъёмов в 06:00 подряд</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>0 пропущенных тренировок</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>14 отбоев до 22:30</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>14 дней без телефона утром</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>14 дней планирования следующего дня</li>
+      </ul>
+    </div>
+    <div class="goal-card g">
+      <div class="goal-bar"></div>
+      <div class="goal-title">🏠 Среда и питание</div>
+      <ul class="goal-list">
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>Чистый стол каждый вечер — 14 дней</div></li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>2.5л воды в день — 14 дней</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>Белок в каждом приёме пищи</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>Мусорная еда не более 2 раз</li>
+        <li><div class="goal-check" onclick="this.classList.toggle('done')"></div>Соцсети до 1 часа в день</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="quote-block">
+    <p class="quote-text">Самая большая победа — это не победа над соперником. Это победа над человеком, которым ты был вчера. Каждое утро у тебя есть шанс выиграть этот матч.</p>
+    <div class="quote-author">Ричард Уильямс</div>
+    <div class="quote-role">Создатель двух величайших теннисисток в истории</div>
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">КОД ЧЕМПИОНА</div>
+      <p>Система дисциплины, основанная на методах Ричарда Уильямса, режимах Серены и Венус, и принципах величайших атлетов мира. Не мотивация — система. Не когда-нибудь — сегодня.</p>
+    </div>
+    <div class="footer-slogan">НАЧНИ СЕГОДНЯ.<br>ИЛИ НИКОГДА.</div>
+  </div>
+</footer>
+
+<script>
+// Toggle schedule items
+function toggleSched(el) {
+  const wasActive = el.classList.contains('active');
+  document.querySelectorAll('.sched-day').forEach(d => d.classList.remove('active'));
+  if (!wasActive) el.classList.add('active');
+}
+
+// Week toggle
+function showWeek(i, btn) {
+  document.querySelectorAll('.cal-week').forEach((w, idx) => {
+    w.classList.toggle('active', idx === i);
+  });
+  document.querySelectorAll('.cal-btn').forEach((b, idx) => {
+    b.classList.toggle('active', idx === i);
+  });
+}
+
+// Smooth nav highlight on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--gold)' : '';
+  });
+});
+</script>
+</body>
+</html>
